@@ -1,0 +1,115 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --bg: #F4F5F7;
+  --rail: #ECEEF1;
+  --surface: #FFFFFF;
+  --surface-sub: #F8F9FB;
+  --surface-hover: #EFF1F4;
+  --ink: #141619;
+  --ink-2: #2F343A;
+  --muted: #5D646E;
+  --faint: #878E99;
+  --line: #E2E5E9;
+  --line-strong: #CBD0D7;
+
+  --brand: #9B111E;
+  --brand-hover: #7D0D18;
+  --brand-soft: #FDF2F3;
+  --brand-border: #EBC8CC;
+
+  --ok: #15803D;
+  --ok-bg: #F0FDF4;
+  --warn: #9A5000;
+  --warn-bg: #FFF7ED;
+  --err: #C2271B;
+  --err-bg: #FEF2F2;
+  --info: #1D4ED8;
+  --info-bg: #EFF6FF;
+
+  --font-display: "Geologica", "Onest", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #111113;
+  --rail: #151518;
+  --surface: #1A1A1E;
+  --surface-sub: #212126;
+  --surface-hover: #2A2A31;
+  --ink: #F4F4F6;
+  --ink-2: #D4D4DA;
+  --muted: #9B9BA6;
+  --faint: #6D6D78;
+  --line: #2A2A32;
+  --line-strong: #3C3C47;
+
+  --brand: #D12333;
+  --brand-hover: #B31B29;
+  --brand-soft: rgba(209, 35, 51, 0.16);
+  --brand-border: rgba(209, 35, 51, 0.42);
+
+  --ok: #4ADE80;
+  --ok-bg: rgba(22, 163, 74, 0.14);
+  --warn: #FBBF24;
+  --warn-bg: rgba(217, 119, 6, 0.16);
+  --err: #F87171;
+  --err-bg: rgba(220, 38, 38, 0.16);
+  --info: #60A5FA;
+  --info-bg: rgba(37, 99, 235, 0.16);
+}
+
+@layer base {
+  html, body {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, select, textarea {
+    outline-color: var(--brand);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 3px;
+}

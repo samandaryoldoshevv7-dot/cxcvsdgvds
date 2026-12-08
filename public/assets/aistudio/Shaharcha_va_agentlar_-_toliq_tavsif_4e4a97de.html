@@ -1,0 +1,582 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lal Anaar: Shaharcha 3D va AI agentlar</title><style>body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#1d1d1f}h1{font-size:26px}h2{border-top:1px solid #ddd;padding-top:18px;margin-top:28px}table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}th,td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}th{background:#f3f3f3}code{background:#f3f3f3;padding:1px 4px;border-radius:3px}hr{border:0}</style></head><body><h1>Lal Anaar: Shaharcha 3D va AI agentlar — to'liq tavsif va maslahat so'rovi</h1>
+<p>Hujjat holati: 08.12.2026. Kimga: tashqi AI maslahatchi (masalan, Google AI Studio). Hujjatda maxfiy ma'lumot yo'q: parol, token, IP manzil va server yo'llari ataylab yozilmagan.</p>
+<p><strong>Maslahatchiga iltimos.</strong> Avval 1–9 bo'limlarni o'qing: ularda hozir nima qurilgani yozilgan. Keyin 10-bo'limdagi savollarga javob bering. Har savolga quyidagilarni yozing:</p>
+<ul>
+<li>aniq taklif;</li>
+<li>nega shunday;</li>
+<li>qaysi bosqichda qilish kerak;</li>
+<li>xavfi.</li>
+</ul>
+<p>Bizda bitta kichik server va kichik jamoa bor. Murakkab, qimmat yechim emas, sodda va ishonchli yechim kerak.</p>
+<hr />
+<h2>1. Korxona va tizim haqida qisqacha</h2>
+<p><strong>Lal Anaar</strong> — Surxondaryoda ichimlik ishlab chiqaruvchi zavod. U mahsulotini do'konlarga yetkazib beradi. Maqsad: do'konchi buyurtmani telefondan beradi, zavod uni tasdiqlaydi, haydovchi yetkazadi, pul hisobga tushadi. Hammasi bitta tizimda.</p>
+<p><strong>Muddatlar:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Sana</th>
+<th>Nima bo'ladi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10.12.2026</td>
+<td>Rahbarga namoyish</td>
+</tr>
+<tr>
+<td>15.12.2026</td>
+<td>Pilot: Surxondaryo, 10–20 do'kon</td>
+</tr>
+<tr>
+<td>31.12.2026 gacha</td>
+<td>Ilova Play Market'da</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tizimning qismlari:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Qism</th>
+<th>Kim ishlatadi</th>
+<th>Vazifasi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Telegram bot + veb-ilova (TWA)</td>
+<td>Do'konchi</td>
+<td>Katalog, savat, buyurtma, buyurtma holati</td>
+</tr>
+<tr>
+<td>Ish paneli (veb, «Admin V2»)</td>
+<td>Admin, rahbar, operator, diler, haydovchi</td>
+<td>Buyurtmalarni tasdiqlash, haydovchi biriktirish, yetkazish, kassa, ombor qoldig'i, do'konlar, xodimlar, vazifalar</td>
+</tr>
+<tr>
+<td>Baza</td>
+<td>—</td>
+<td>Bitta SQLite fayl (WAL rejimi). Bot va panel shu bitta bazaga yozadi</td>
+</tr>
+<tr>
+<td>Server</td>
+<td>—</td>
+<td>Bitta Ubuntu server: bot, panel (4 nusxa), staging, kunlik zaxira, 5 daqiqalik nazorat</td>
+</tr>
+<tr>
+<td><strong>Shaharcha 3D</strong></td>
+<td>Admin, rahbar</td>
+<td>Butun tizim 3D shahar maketida ko'rinadi. Agentlar topgan muammolar shu yerda chiqadi</td>
+</tr>
+<tr>
+<td><strong>Navbatchi agentlar</strong></td>
+<td>Avtomatik, har 5 daqiqada</td>
+<td>Bazani o'qiydi, muammo topadi, mas'ul xodimga vazifa beradi, bajarilganini o'zi tekshiradi</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Panel rollari:</strong></p>
+<ul>
+<li><strong>admin</strong> — hamma narsa;</li>
+<li><strong>rahbar</strong> — hamma narsani ko'radi;</li>
+<li><strong>operator</strong> — buyurtma tasdiqlash, do'konchiga qo'ng'iroq, ombor qoldig'i;</li>
+<li><strong>diler</strong> — haydovchilar, yetkazish, naqd pul;</li>
+<li><strong>haydovchi</strong> — o'z yo'li va o'z puli.</li>
+</ul>
+<p><strong>Buyurtma holatlari:</strong></p>
+<ol>
+<li>yangi (new);</li>
+<li>tasdiqlangan (confirmed / accepted);</li>
+<li>haydovchi biriktirilgan;</li>
+<li>yo'lda (on_way);</li>
+<li>yetkazilgan (delivered);</li>
+<li>bekor qilingan (cancelled).</li>
+</ol>
+<p>Holat faqat ruxsat etilgan tartibda o'zgaradi. Buni bazadagi trigger tekshiradi.</p>
+<p><strong>Ish tartibi:</strong></p>
+<ul>
+<li>Har o'zgarish avval <strong>staging</strong>'da sinaladi. Staging — prod bazasining nusxasi bilan ishlaydigan alohida sinov nusxa.</li>
+<li>Keyin u rahbar ruxsati bilan <strong>prod</strong>'ga chiqadi. Prod — haqiqiy ishlayotgan tizim.</li>
+<li>Prod'ga chiqishdan oldin zaxira olinadi va rollback (orqaga qaytarish) yo'li tayyorlanadi.</li>
+</ul>
+<hr />
+<h2>2. Shaharcha 3D: nima va nega</h2>
+<p><strong>G'oya:</strong> dasturchi bo'lmagan rahbar ham butun tizimni bir qarashda ko'rishi kerak: nima ishlayapti, qayerda muammo bor, kim nima qilyapti.</p>
+<p><strong>Asosiy tamoyillar:</strong></p>
+<ul>
+<li><strong>Xarita kabi zoom.</strong> Shahar → Bino (dastur qismi) → Qavat (qatlam) → Xona (jadval yoki fayl).</li>
+<li><strong>Binoning 4 qavati:</strong></li>
+<li>odamlar ko'radigan qism;</li>
+<li>mantiq (kod);</li>
+<li>ma'lumot (baza);</li>
+<li>qayerda ishlaydi (server).</li>
+<li><strong>Ranglar:</strong></li>
+<li>yashil — ishlayapti;</li>
+<li>sariq — e'tibor kerak;</li>
+<li>qizil — muammo;</li>
+<li>kulrang — o'lchov yo'q yoki kelajakdagi qism.</li>
+<li><strong>3D umumiy rasm beradi, aniq raqam 2D kartada chiqadi.</strong> Binoni bossangiz karta ochiladi.</li>
+<li><strong>Mashinalar faqat haqiqiy voqeadan harakatlanadi</strong>, ya'ni buyurtma holati o'zgarganda. Soxta animatsiya yo'q.</li>
+</ul>
+<p><strong>Hozirgi binolar:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Bino</th>
+<th>Tizimdagi qismi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bot</td>
+<td>Do'konchi buyurtmasi qabul qilinadigan joy</td>
+</tr>
+<tr>
+<td>Panel</td>
+<td>Ish paneli</td>
+</tr>
+<tr>
+<td>Operator</td>
+<td>Tasdiqlash va qo'ng'iroqlar</td>
+</tr>
+<tr>
+<td>Zavod / Ombor</td>
+<td>Ombor qoldig'i</td>
+</tr>
+<tr>
+<td>Garaj</td>
+<td>Haydovchilar</td>
+</tr>
+<tr>
+<td>Kassa</td>
+<td>Pul</td>
+</tr>
+<tr>
+<td>Do'konlar</td>
+<td>Mijozlar</td>
+</tr>
+<tr>
+<td>Server</td>
+<td>Serverning o'zi</td>
+</tr>
+<tr>
+<td>Baza</td>
+<td>Ombor ko'rinishida: jadval = javon</td>
+</tr>
+<tr>
+<td>Zaxira</td>
+<td>Kunlik zaxira nusxalari</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Versiyalar tarixi:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Versiya</th>
+<th>Nima qo'shildi</th>
+<th>Holat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v7</td>
+<td>Sahifaning o'zida login, xarita kamerasi</td>
+<td>prod</td>
+</tr>
+<tr>
+<td>v8</td>
+<td>Namoyish rejimi, kun/tun, jonli ma'lumot (<code>/api/shahar</code>), 5 navbatchi agent, «Qabul/Rad»</td>
+<td>prod</td>
+</tr>
+<tr>
+<td>v9</td>
+<td>Baza, Zaxira, Server binolarida jonli karta</td>
+<td>prod</td>
+</tr>
+<tr>
+<td>v10</td>
+<td>Har binoda 4 chiroq; doimiy izoh (legend); disk %; zaxirani tiklash sinovi natijasi</td>
+<td>prod</td>
+</tr>
+<tr>
+<td>v11–v12</td>
+<td>8 navbatchi agent (har binoda bittadan), agentlar orasidagi xabarlar, admin STOP tugmasi, markazda Bosh agent va «Hisobot»</td>
+<td>prod (08.12)</td>
+</tr>
+<tr>
+<td>Vazifa halqasi</td>
+<td>Agent topgan muammo avtomatik xodimga vazifa bo'ladi (3-bo'limga qarang)</td>
+<td>prod: 2 agent; staging va demo: 6 agent</td>
+</tr>
+<tr>
+<td>v13</td>
+<td>Ko'rinishni qayta qurish (9-bo'lim)</td>
+<td>reja, qurilmagan</td>
+</tr>
+</tbody>
+</table>
+<p><strong>v10 dagi har binoning 4 chirog'i:</strong></p>
+<ol>
+<li><strong>tezlik</strong> — javob vaqti;</li>
+<li><strong>so'rovlar</strong> — yuklama;</li>
+<li><strong>xatolar</strong>;</li>
+<li><strong>to'lish</strong> — disk yoki navbat.</li>
+</ol>
+<p>O'lchov bo'lmasa, chiroq kulrang turadi. «Baza band» (locked) hisoblagichi hali ulanmagan.</p>
+<p><strong>Ekrandagi boshqaruvlar:</strong></p>
+<ul>
+<li>Hisobot (Bosh agent);</li>
+<li>Takliflar paneli;</li>
+<li>Navbatchilar paneli;</li>
+<li>STOP (faqat admin);</li>
+<li>Rentgen: binolar shaffof bo'ladi, ichki qavatlar ko'rinadi;</li>
+<li>Buyurtma oqimi;</li>
+<li>Faqat muammolar;</li>
+<li>kun/tun;</li>
+<li>namoyish.</li>
+</ul>
+<hr />
+<h2>3. Navbatchi agentlar: qanday ishlaydi</h2>
+<p><strong>Muhim: hozir bu AI emas, qoidali dastur.</strong> Har 5 daqiqada cron (vaqt bo'yicha avtomatik ishga tushirish) bitta Python skriptini yurgizadi. Skript bazani <strong>faqat o'qish</strong> rejimida tekshiradi va oldindan yozilgan qoidalar bo'yicha muammo qidiradi.</p>
+<p><strong>Agent hech narsani o'zi o'zgartirmaydi.</strong> U buyurtmaga, pulga va qoldiqqa tegmaydi. U faqat uch narsa yozadi:</p>
+<ol>
+<li><code>agent_proposals</code> — topilgan muammo (taklif);</li>
+<li><code>agent_messages</code> — agentlar orasidagi xabar;</li>
+<li><code>panel_tasks</code> — xodimga vazifa.</li>
+</ol>
+<p><strong>9 agent: 1 Bosh agent va 8 ishchi.</strong> Har ishchi o'z binosida turadi.</p>
+<table>
+<thead>
+<tr>
+<th>Agent</th>
+<th>Bino</th>
+<th>Nimani tekshiradi (qoidalar)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Qabulchi</strong></td>
+<td>Bot</td>
+<td>Yangi buyurtma 30 daqiqadan ko'p qabul qilinmagan; dublikat buyurtma (bir do'kon, bir xil mahsulotlar, 10 daqiqa ichida); summa qatorlar yig'indisiga mos emas; buyurtmada faol bo'lmagan mahsulot</td>
+</tr>
+<tr>
+<td><strong>Dispetcher</strong></td>
+<td>Garaj</td>
+<td>Tasdiqlangan buyurtma 60 daqiqadan ko'p haydovchisiz; haydovchi biriktirilgan, lekin 2 soatdan ko'p yo'lga chiqmagan; 8 soatdan ko'p yo'lda; haydovchi uzoq bir joyda turibdi</td>
+</tr>
+<tr>
+<td><strong>Kassir</strong></td>
+<td>Kassa</td>
+<td>Yetkazilgan, lekin pul olinmagan; naqd pul haydovchida 2 kundan ko'p; kechagi kassa yopilmagan; topshiriqda farq bor</td>
+</tr>
+<tr>
+<td><strong>Operator yordamchisi</strong></td>
+<td>Operator</td>
+<td>Do'konchi 3 marta javob bermagan; murojaat 24 soatdan ko'p javobsiz</td>
+</tr>
+<tr>
+<td><strong>Omborchi</strong></td>
+<td>Zavod/Ombor</td>
+<td>Qoldiq kam (≤10); qoldiq manfiy; qoldiq sababsiz o'zgargan; tasdiqlangan buyurtmalarga qoldiq yetmaydi</td>
+</tr>
+<tr>
+<td><strong>Xavfsizlik qorovuli</strong></td>
+<td>Server</td>
+<td>Sutkada 30 dan ko'p xato login; 1 soatda bir loginga 5 dan ko'p urinish; tungi kirish; bir IP'dan ko'p urinish; huquqdan tashqari harakat</td>
+</tr>
+<tr>
+<td><strong>Do'kon kuzatuvchisi</strong></td>
+<td>Do'konlar</td>
+<td>Do'kon 14–60 kun buyurtma bermagan; past baho (1–3 yulduz); tasdiqlanmagan do'konlar</td>
+</tr>
+<tr>
+<td><strong>Arxivchi</strong></td>
+<td>Baza</td>
+<td>Kunlik zaxira yo'q yoki o'qib bo'lmaydi; yuborilmagan xabarlar navbati; baza hajmi; bazaning butunligi</td>
+</tr>
+<tr>
+<td><strong>Bosh agent</strong></td>
+<td>Markaziy minora</td>
+<td>O'zi muammo qidirmaydi. 8 agentning natijasini yig'adi va har agentga bitta qator yozadi: rang, nechta muammo, nechtasi jiddiy, nechtasi vazifada, nechtasi kechikkan. Ostida eng muhim 3 muammo turadi</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Agentlar orasidagi xabar</strong> (<code>agent_messages</code>, 7 aloqa qoidasi). Misol: Omborchi «qoldiq yetmaydi» desa, Dispetcherga «bu buyurtmani yuklamang» degan xabar boradi. Shaharchada bu xabarlar binolar orasidagi quvur sifatida ko'rinadi (oxirgi 24 soati).</p>
+<p><strong>STOP.</strong> Admin bitta tugma bilan barcha agentlarni to'xtatadi. Bu sozlama sifatida saqlanadi va har bosish jurnalga yoziladi.</p>
+<hr />
+<h2>4. Vazifa halqasi</h2>
+<p>Muammo topilsa, rahbar har taklifga «Qabul» bosishi shart emas. Muammo o'zi mas'ul odamga yetib boradi.</p>
+<p><strong>Halqa qadamlari:</strong></p>
+<ol>
+<li><strong>Topadi.</strong> Agent muammoni topadi va taklif yozadi.</li>
+<li><strong>Topshiradi.</strong> Taklif avtomatik ravishda panelning «Vazifalar» bo'limiga vazifa bo'lib tushadi. Unda mas'ul xodim va muddat bor.</li>
+<li>Mas'ul shunday tanlanadi: sozlamada aniq odam ko'rsatilgan bo'lsa, o'sha odam; aks holda shu roldagi eng kam band faol xodim.</li>
+<li><strong>Bajaradi.</strong> Xodim ishni qiladi, «Bajarildi» bosadi va izoh yozadi.</li>
+<li><strong>Tekshiradi.</strong> Agent 5 daqiqa ichida o'zi qayta tekshiradi:</li>
+<li>muammo yo'qolgan bo'lsa, vazifani yopadi («Agent tekshirdi: muammo hal bo'ldi»);</li>
+<li>muammo hali bor bo'lsa, vazifani qayta ochadi va yangi muddat qo'yadi («muammo hali bor»).</li>
+<li><strong>Kechikish.</strong> Muddat o'tsa:</li>
+<li>taklif «yuqori» darajaga ko'tariladi;</li>
+<li>Bosh agent hisobotida qizil bo'ladi;</li>
+<li>Bosh agentga xabar boradi;</li>
+<li>bu bir marta jurnalga yoziladi.</li>
+<li><strong>Jurnal.</strong> Har qadam <code>panel_audit</code> jadvaliga yoziladi. Bu jurnalga faqat qo'shiladi, undagi yozuv o'chirilmaydi.</li>
+</ol>
+<p><strong>Rahbar faqat istisnoda aralashadi.</strong> «Kerak emas» tugmasi faqat sabab bilan bosiladi. Uchta sabab bor:</p>
+<ul>
+<li>noto'g'ri signal;</li>
+<li>ataylab qilingan;</li>
+<li>keyinroq (24 soatdan keyin taklif qayta ochiladi).</li>
+</ul>
+<p>Taklifga vazifa biriktirilgan bo'lsa, «Kerak emas» uning ochiq vazifasini ham bekor qiladi.</p>
+<p><strong>Pul, bekor qilish va haydovchini almashtirish faqat odamning qarori.</strong> Shu sababli pul bilan bog'liq vazifalar faqat admin'ga tushadi.</p>
+<p><strong>Eski muammolar.</strong> Halqa yoqilgan vaqt saqlanib qo'yiladi. Vazifa faqat shu vaqtdan keyin topilgan yangi muammolarga beriladi, shunda eski muammolar bir martada xodimlarga to'kilib ketmaydi.</p>
+<p><strong>Mas'ullar jadvali:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Muammo (agent)</th>
+<th>Kimga</th>
+<th>Muddat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Buyurtma haydovchisiz (Dispetcher)</td>
+<td>diler</td>
+<td>1 soat</td>
+</tr>
+<tr>
+<td>Juda uzoq yo'lda (Dispetcher)</td>
+<td>diler</td>
+<td>1 soat</td>
+</tr>
+<tr>
+<td>Haydovchi bir joyda turibdi (Dispetcher)</td>
+<td>diler</td>
+<td>30 daq</td>
+</tr>
+<tr>
+<td>Haydovchi bor, yo'lga chiqmagan (Dispetcher)</td>
+<td>operator</td>
+<td>1 soat</td>
+</tr>
+<tr>
+<td>Qoldiq kam / yetmaydi / manfiy / sababsiz o'zgarish (Omborchi)</td>
+<td>operator</td>
+<td>2–4 soat</td>
+</tr>
+<tr>
+<td>Qabul qilinmagan buyurtma (Qabulchi)</td>
+<td>operator</td>
+<td>30 daq</td>
+</tr>
+<tr>
+<td>Dublikat / faol bo'lmagan mahsulot (Qabulchi)</td>
+<td>operator</td>
+<td>1 soat</td>
+</tr>
+<tr>
+<td>Summa mos emas (Qabulchi)</td>
+<td>admin</td>
+<td>2 soat</td>
+</tr>
+<tr>
+<td>Pul olinmagan / kassa yopilmagan / farq (Kassir)</td>
+<td>admin</td>
+<td>2–4 soat</td>
+</tr>
+<tr>
+<td>Naqd haydovchida uzoq (Kassir)</td>
+<td>diler</td>
+<td>24 soat</td>
+</tr>
+<tr>
+<td>Javobsiz do'kon / murojaat (Operator yordamchisi)</td>
+<td>operator</td>
+<td>1–2 soat</td>
+</tr>
+<tr>
+<td>Jim do'kon / past baho (Do'kon kuzatuvchisi)</td>
+<td>operator</td>
+<td>4–24 soat</td>
+</tr>
+<tr>
+<td>Tasdiqlanmagan do'kon (Do'kon kuzatuvchisi)</td>
+<td>admin</td>
+<td>24 soat</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Holat:</strong></p>
+<ul>
+<li>Dispetcher va Omborchi prod'da ishlayapti.</li>
+<li>Keyingi 4 agent (Qabulchi, Kassir, Operator yordamchisi, Do'kon kuzatuvchisi) hozircha faqat staging va demo'da.</li>
+<li>Qorovul va Arxivchi halqaga ulanmagan: ular texnik signal beradi va faqat hisobotda ko'rinadi.</li>
+</ul>
+<hr />
+<h2>5. Demo nusxa</h2>
+<p>Serverda alohida demo nusxa bor. U prod va staging'dan butunlay ajratilgan:</p>
+<ul>
+<li>alohida tizim foydalanuvchisi nomidan ishlaydi va prod papkalarini ko'ra olmaydi;</li>
+<li>soxta bazasi bor: 8 namuna do'kon, 2 haydovchi, 13 buyurtma, haqiqiy ism va telefon yo'q;</li>
+<li>login majburiy;</li>
+<li>vaqtinchalik Cloudflare havolasi orqali ochiladi.</li>
+</ul>
+<p>Har agent uchun 1–5 namuna muammo bor. Demo'da 21 taklif topilgan va 18 vazifa berilgan.</p>
+<p><strong>Sinovda (Playwright, avtomatik brauzer) butun halqa tekshirildi:</strong></p>
+<ol>
+<li>Operator vazifani ishni qilmasdan «Bajarildi» qildi. Agent uni qayta ochdi.</li>
+<li>Operator buyurtmani haqiqatan tasdiqladi. Agent vazifani o'zi yopdi.</li>
+</ol>
+<p><strong>Rollar ham tekshirildi:</strong></p>
+<ul>
+<li>operator, diler va haydovchi shaharchaga kira olmaydi (403);</li>
+<li>kirmagan odam kira olmaydi (401);</li>
+<li>«Kerak emas»ni sababsiz bosib bo'lmaydi.</li>
+</ul>
+<hr />
+<h2>6. Xavfsizlik va ishonchlilik (hozir bori)</h2>
+<ul>
+<li><strong>Ruxsat har so'rovda serverda tekshiriladi.</strong> Har API so'rovida rol va doira tekshiriladi; sukut bo'yicha javob «yo'q».</li>
+<li><strong>CSRF himoyasi.</strong> Har POST so'rovida maxsus sarlavha bo'lishi kerak.</li>
+<li><strong>Agent yozish huquqi cheklangan.</strong> Agent bazaga faqat o'qish rejimida ulanadi va faqat o'zining 3 jadvaliga yozadi.</li>
+<li><strong>Prod bazasi kod darajasida himoyalangan.</strong> Prod bazasiga faqat maxsus bayroq (<code>--prod</code>) bilan ishlaydi, shuning uchun uni tasodifan yurgizib yuborib bo'lmaydi.</li>
+<li><strong>Zaxira:</strong></li>
+<li>har kuni <code>.backup</code> bilan olinadi va 14 kun saqlanadi;</li>
+<li>shifrlangan nusxasi Telegram'ga va ofis kompyuteriga tushadi;</li>
+<li>zaxirani tiklash sinovi oyiga 1 marta o'tkaziladi.</li>
+<li><strong>Nazorat.</strong> Har 5 daqiqada skript servislarni, /health javobini va diskni tekshiradi. Muammo bo'lsa, Telegram'ga xabar keladi.</li>
+<li><strong>Maqsadli ko'rsatkichlar:</strong></li>
+<li>RPO ≤ 24 soat (eng ko'pi bilan qancha ma'lumot yo'qolishi mumkin);</li>
+<li>RTO ≤ 1 soat (tizim qancha vaqtda tiklanadi).</li>
+</ul>
+<hr />
+<h2>7. Ma'lum kamchiliklar (ochiq aytamiz)</h2>
+<ol>
+<li><strong>Agentlar AI emas.</strong> Qoidalar qattiq yozilgan, chegaralar qo'lda tanlangan (30 daqiqa, 10 dona). Ular pilotdagi haqiqiy hayotga mos kelmasligi mumkin.</li>
+<li><strong>Takliflar ko'p va o'xshash.</strong> Masalan, «8 ta buyurtma kechikmoqda» uchun 8 ta alohida karta chiqadi. Rahbar adashadi.</li>
+<li><strong>Shaharcha ekrani chalkash.</strong> Tugmalar ko'p, ma'lumot ko'p, kamera bilan erkin yurib bo'lmaydi.</li>
+<li><strong>Xodimlar vazifani qachon olganini bilmaydi.</strong> Telegram xabari o'chiq, vazifa faqat panelda ko'rinadi.</li>
+<li><strong>«Ishda» holati yo'q.</strong> Xodim «boshladim» deb belgilay olmaydi.</li>
+<li><strong>Rol yetishmaydi.</strong> Panelda «omborchi» va «dispetcher» roli yo'q, shu sababli bu vazifalar operator va dilerga tushadi.</li>
+<li><strong>«Baza band» o'lchovi ulanmagan.</strong> Shu sababli bitta chiroq kulrang turadi.</li>
+<li><strong>Infratuzilma zaif:</strong></li>
+<li>bitta server;</li>
+<li>bitta SQLite baza;</li>
+<li>tashqi monitoring yo'q.</li>
+<li><strong>Qaror sifati o'lchanmaydi.</strong> Agent taklifi qanchalik to'g'ri chiqqanini hech kim o'lchamaydi: noto'g'ri signal foizi yo'q.</li>
+<li><strong>Natija va foyda ko'rinmaydi.</strong> Agentlar tufayli nechta buyurtma qutqarilgani yoki pul tejalgani ko'rsatilmaydi.</li>
+</ol>
+<hr />
+<h2>8. Agentlar uchun maqsad</h2>
+<p>Bizning yo'nalishimiz quyidagicha:</p>
+<ul>
+<li><strong>Avval agent kuzatadi va taklif qiladi.</strong> Muhim ishni odam «Ha» bilan tasdiqlaydi, har harakat jurnalga yoziladi.</li>
+<li><strong>Pilotdan keyin AI tahlilchi qo'shiladi.</strong> U qoidalar topgan muammolarni tushuntiradi, sabab izlaydi va bir xil muammolarni birlashtiradi.</li>
+<li><strong>Keyin xavfsiz harakatlar avtomatlashadi.</strong> Masalan, do'konchiga eslatma yuborish yoki hisobot tayyorlash. Pul va bekor qilish har doim odamda qoladi.</li>
+<li><strong>Bosh agent rahbarning yordamchisi bo'ladi.</strong> U kunlik qisqa hisobot beradi, «bugun nimaga e'tibor berish kerak» deydi va savolga javob beradi.</li>
+</ul>
+<hr />
+<h2>9. v13 ko'rinish rejasi (qurilmagan)</h2>
+<p><strong>Shahar 5 mahallaga bo'linadi:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Mahalla</th>
+<th>Binolar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Markaz</td>
+<td>Bosh agent minorasi, Panel</td>
+</tr>
+<tr>
+<td>Savdo</td>
+<td>Bot, Operator, Do'konlar</td>
+</tr>
+<tr>
+<td>Sanoat</td>
+<td>Zavod, Ombor, Garaj</td>
+</tr>
+<tr>
+<td>Moliya</td>
+<td>Kassa</td>
+</tr>
+<tr>
+<td>Texnik</td>
+<td>Server, Baza, Zaxira, Qorovul devori</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3 kamera rejimi:</strong></p>
+<ol>
+<li><strong>Xarita</strong> — tepadan qarash.</li>
+<li><strong>Piyoda</strong> — W A S D yoki telefonda joystik; devordan o'tib bo'lmaydi.</li>
+<li><strong>Uchish</strong> — joy nomini bossangiz, kamera o'sha joyga uchib boradi.</li>
+</ol>
+<p><strong>Har belgining bitta ma'nosi bor:</strong></p>
+<ul>
+<li>odamcha — agent;</li>
+<li>mashina — faqat haqiqiy yetkazish;</li>
+<li>kuryer konvert bilan — agentlar orasidagi xabar.</li>
+</ul>
+<p><strong>Chalkashlikni kamaytirish:</strong></p>
+<ul>
+<li>tepada faqat 3 tugma qoladi: Hisobot, Yurish/Xarita, Texnik;</li>
+<li>qolgan tugmalar «Yana» menyusiga o'tadi;</li>
+<li>bir xil takliflar bitta qatorga birlashadi;</li>
+<li>har binoda bitta chiroq qoladi (4 o'lchovning eng yomoni), 4 chiroq faqat bino kartasida.</li>
+</ul>
+<p><strong>Agentlarning joyi:</strong></p>
+<ul>
+<li>har agent o'z binosi oldidagi «navbatchi budka»da turadi;</li>
+<li>Bosh agent markazdagi minorada turadi, tepasida katta ekranda hisobot.</li>
+</ul>
+<hr />
+<h2>10. Maslahatchiga savollar</h2>
+<h3>A. Ichki tizim va boshqaruv</h3>
+<ol>
+<li>Rahbar butun tizimni <strong>eng kam bosish bilan</strong> boshqarishi uchun ekranlar va oqimni qanday tuzish kerak? Shaharcha 3D asosiy boshqaruv joyi bo'lsinmi, yoki 3D faqat umumiy rasm bo'lib, boshqaruv oddiy 2D panelda qolsinmi?</li>
+<li>«Taklif», «vazifa», «xabar», «jurnal» degan to'rt tushunchani foydalanuvchi uchun qanday sodda modelga keltirish mumkin?</li>
+<li>Xodim vazifani qayerda va qanday olishi kerak: panel, Telegram, push xabar? Qanday qilsak, vazifa o'z vaqtida bajariladi?</li>
+<li>Bir xil muammolarni birlashtirish (deduplication) va muhimlik darajasini (prioritet) qanday qoida bilan qilish kerak?</li>
+<li>Mas'ul tanlash qoidasi qanday bo'lsin: rol bo'yicha, navbat bo'yicha, tuman bo'yicha yoki yuklama bo'yicha? Ishdan tashqari vaqt va dam olish kunlarini qanday hisobga olamiz?</li>
+<li>Muddat o'tganda eskalatsiya zinapoyasi (xodim → menejer → rahbar) qanday bo'lsin?</li>
+</ol>
+<h3>B. AI agentlarni chuqurlashtirish</h3>
+<ol>
+<li>Qoidali agentdan AI agentga <strong>xavfsiz</strong> qanday o'tamiz? Qaysi qismni LLM qilsin (tushuntirish, sabab izlash, birlashtirish), qaysi qism qat'iy qoida bo'lib qolsin?</li>
+<li>Agent nima qila oladi va nima qila olmaydi: avtonomiya darajalarini qanday belgilaymiz? Misol: 0 — faqat ko'radi, 1 — taklif qiladi, 2 — xavfsiz harakat qiladi, 3 — odam tasdig'i bilan harakat qiladi.</li>
+<li>Agent qarorlarining sifatini qanday o'lchaymiz: to'g'ri va noto'g'ri signal foizi, hal bo'lish vaqti, foyda? «Kerak emas» sabablaridan agent qanday o'rganadi?</li>
+<li>Agentlar orasidagi aloqani qanday tashkil qilish kerak: markaziy Bosh agent orqali yoki to'g'ridan-to'g'ri? Bitta muammoni ikki agent topsa nima bo'ladi?</li>
+<li>Bosh agent rahbar uchun kunlik va haftalik hisobotda nimalarni ko'rsatsin? Qanday qilib u «bugun 3 ta eng muhim ish»ni to'g'ri tanlaydi?</li>
+<li>Bizning holatda qaysi yangi agentlar foyda beradi? Masalan: talab prognozi, marshrut tuzish, qarz nazorati, do'konni qayta faollashtirish.</li>
+<li>Agentlar xavfsizligi qanday bo'lsin: prompt injection (masalan, do'konchi izohida yashirilgan buyruq), huquqni cheklash, hamma harakat jurnalda bo'lishi, STOP tugmasi?</li>
+</ol>
+<h3>C. Shaharcha 3D ko'rinishi</h3>
+<ol>
+<li>Tizim kuzatuvini 3D shahar sifatida ko'rsatishning eng yaxshi namunalari va tamoyillari qaysilar? Qachon 3D foydali, qachon xalaqit beradi?</li>
+<li>Chalkashlikni kamaytirish uchun ekranda nima qolishi, nima yashirilishi kerak?</li>
+<li>Kamerada erkin yurish (piyoda va uchish) rahbar uchun foydalimi yoki faqat chiroylimi? Telefonda qanday boshqarish qulay?</li>
+<li>Agent va vazifalarni 3D'da qanday vizual metafora bilan ko'rsatish tushunarli bo'ladi?</li>
+<li>Kuchsiz kompyuter va telefonda (integrated grafika) 3D ni tez ishlatish uchun nima qilish kerak?</li>
+</ol>
+<h3>D. Texnik asos</h3>
+<ol>
+<li>Bitta SQLite bilan pilot (10–20 do'kon) va keyin 12 viloyatgacha qancha yetadi? PostgreSQL'ga qachon va qanday o'tish kerak?</li>
+<li>Agentni har 5 daqiqada cron bilan yurgizish to'g'rimi yoki voqeaga asoslangan (event-driven) usul yaxshiroqmi?</li>
+<li>Tashqi monitoring va ogohlantirish uchun eng sodda, arzon yechim qaysi?</li>
+<li>Bitta serverda prod, staging va demo'ni bir-biridan ajratib saqlashning eng yaxshi amaliyotlari qanday?</li>
+</ol>
+<h3>E. Biznes va reja</h3>
+<ol>
+<li>Pilotdagi birinchi 2 haftada agentlar natijasini qaysi 3–5 raqam bilan o'lchash kerak?</li>
+<li>Rahbarga namoyishda (10.12) agentlar foydasini qanday ko'rsatish ishonarli bo'ladi?</li>
+<li>Bizning tizimda biz ko'rmayotgan eng katta xavf yoki kamchilik nima?</li>
+</ol>
+<hr />
+<p><strong>Iltimos, javob oxirida quyidagini ham bering:</strong> bizga 2 haftalik aniq reja tuzing. Har qadamda nima qilinadi, natija qanday tekshiriladi va qaysi qadam eng katta foyda beradi.</p></body></html>

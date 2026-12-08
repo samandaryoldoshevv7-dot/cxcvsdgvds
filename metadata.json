@@ -1,0 +1,8 @@
+{
+  "name": "Lal Anaar — Boshqaruv Markazi",
+  "description": "Lal Anaar ulgurji yetkazib berish tizimi uchun Shaharcha 3D v13, 9 ta AI agent nazorat markazi, qayta tartiblangan 5 rolli Ish paneli va rahbar qo'llanmasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
